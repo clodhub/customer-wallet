@@ -1,0 +1,19 @@
+{
+  "id": "com.clodhub.customer-wallet",
+  "name": "Customer wallet",
+  "kind": "component",
+  "status": "example",
+  "package": "pkg:clod/com.clodhub/customer-wallet",
+  "version": "0.1.0",
+  "ports": [
+    {
+      "id": "customer-wallet",
+      "name": "Customer wallet",
+      "direction": "output",
+      "kind": "interface",
+      "type": "com.clodhub/customer-wallet",
+      "version": "1.0.0"
+    }
+  ],
+  "settings": []
+}

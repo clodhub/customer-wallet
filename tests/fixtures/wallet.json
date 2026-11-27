@@ -1,0 +1,606 @@
+{
+ "format": 1,
+ "description": "Wallet merges and prunes read by the TypeScript, Swift and Kotlin checks of customer-wallet. Instants are UTC; ids compare by UTF-16 code units.",
+ "kinds": [
+  "booking",
+  "giftCard",
+  "giftCardPurchase",
+  "member"
+ ],
+ "merges": [
+  {
+   "name": "items of both lists, in kind order then id order",
+   "current": [
+    {
+     "kind": "member",
+     "id": "M-1001",
+     "secret": "M-1001",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "cancel-0001",
+     "snapshot": "{\"id\":\"6a1f00000000000000000003\",\"status\":\"confirmed\",\"startsAt\":\"2027-03-01T08:00:00.000Z\"}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": "2027-03-01T09:00:00.000Z"
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "giftCard",
+     "id": "G4HR-2Y8S-4S5K",
+     "secret": "G4HR-2Y8S-4S5K",
+     "snapshot": "{\"code\":\"G4HR-2Y8S-4S5K\",\"status\":\"issued\",\"sessionsLeft\":1}",
+     "refreshedAt": "2027-02-21T10:00:00.000Z",
+     "expiresAt": "2027-11-26T10:00:00.000Z"
+    },
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000002",
+     "secret": "token-2",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "merged": [
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000002",
+     "secret": "token-2",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "cancel-0001",
+     "snapshot": "{\"id\":\"6a1f00000000000000000003\",\"status\":\"confirmed\",\"startsAt\":\"2027-03-01T08:00:00.000Z\"}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": "2027-03-01T09:00:00.000Z"
+    },
+    {
+     "kind": "giftCard",
+     "id": "G4HR-2Y8S-4S5K",
+     "secret": "G4HR-2Y8S-4S5K",
+     "snapshot": "{\"code\":\"G4HR-2Y8S-4S5K\",\"status\":\"issued\",\"sessionsLeft\":1}",
+     "refreshedAt": "2027-02-21T10:00:00.000Z",
+     "expiresAt": "2027-11-26T10:00:00.000Z"
+    },
+    {
+     "kind": "member",
+     "id": "M-1001",
+     "secret": "M-1001",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ]
+  },
+  {
+   "name": "a newer answer wins",
+   "current": [
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "cancel-0001",
+     "snapshot": "{\"id\":\"6a1f00000000000000000003\",\"status\":\"confirmed\",\"startsAt\":\"2027-03-01T08:00:00.000Z\"}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": "2027-03-01T09:00:00.000Z"
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "cancel-0001",
+     "snapshot": "{\"id\":\"6a1f00000000000000000003\",\"status\":\"cancelled\",\"startsAt\":\"2027-03-01T08:00:00.000Z\"}",
+     "refreshedAt": "2027-02-22T08:30:00.250Z",
+     "expiresAt": "2027-03-01T09:00:00.000Z"
+    }
+   ],
+   "merged": [
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "cancel-0001",
+     "snapshot": "{\"id\":\"6a1f00000000000000000003\",\"status\":\"cancelled\",\"startsAt\":\"2027-03-01T08:00:00.000Z\"}",
+     "refreshedAt": "2027-02-22T08:30:00.250Z",
+     "expiresAt": "2027-03-01T09:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "name": "an older answer loses, but its secret fills an empty one",
+   "current": [
+    {
+     "kind": "giftCard",
+     "id": "G4HR-2Y8S-4S5K",
+     "secret": "",
+     "snapshot": "{\"code\":\"G4HR-2Y8S-4S5K\",\"status\":\"issued\",\"sessionsLeft\":0}",
+     "refreshedAt": "2027-02-25T10:00:00.000Z",
+     "expiresAt": "2027-02-25T10:00:00.000Z"
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "giftCard",
+     "id": "G4HR-2Y8S-4S5K",
+     "secret": "G4HR-2Y8S-4S5K",
+     "snapshot": "{\"code\":\"G4HR-2Y8S-4S5K\",\"status\":\"issued\",\"sessionsLeft\":1}",
+     "refreshedAt": "2027-02-21T10:00:00.000Z",
+     "expiresAt": "2027-11-26T10:00:00.000Z"
+    }
+   ],
+   "merged": [
+    {
+     "kind": "giftCard",
+     "id": "G4HR-2Y8S-4S5K",
+     "secret": "G4HR-2Y8S-4S5K",
+     "snapshot": "{\"code\":\"G4HR-2Y8S-4S5K\",\"status\":\"issued\",\"sessionsLeft\":0}",
+     "refreshedAt": "2027-02-25T10:00:00.000Z",
+     "expiresAt": "2027-02-25T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "name": "the same refresh time: the incoming item wins",
+   "current": [
+    {
+     "kind": "member",
+     "id": "M-1001",
+     "secret": "M-1001",
+     "snapshot": "{\"valid\":true}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": null
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "member",
+     "id": "M-1001",
+     "secret": "M-1001",
+     "snapshot": "{\"valid\":false}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": "2027-02-20T10:00:00.000Z"
+    }
+   ],
+   "merged": [
+    {
+     "kind": "member",
+     "id": "M-1001",
+     "secret": "M-1001",
+     "snapshot": "{\"valid\":false}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": "2027-02-20T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "name": "an import without an answer keeps the answer already there",
+   "current": [
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "",
+     "snapshot": "{\"id\":\"6a1f00000000000000000003\",\"status\":\"confirmed\",\"startsAt\":\"2027-03-01T08:00:00.000Z\"}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": "2027-03-01T09:00:00.000Z"
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "cancel-0001",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "merged": [
+    {
+     "kind": "booking",
+     "id": "6a1f00000000000000000003",
+     "secret": "cancel-0001",
+     "snapshot": "{\"id\":\"6a1f00000000000000000003\",\"status\":\"confirmed\",\"startsAt\":\"2027-03-01T08:00:00.000Z\"}",
+     "refreshedAt": "2027-02-20T10:00:00.000Z",
+     "expiresAt": "2027-03-01T09:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "name": "a secret is never replaced by an empty one",
+   "current": [
+    {
+     "kind": "giftCardPurchase",
+     "id": "p-77",
+     "secret": "purchase-token",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "giftCardPurchase",
+     "id": "p-77",
+     "secret": "",
+     "snapshot": "{\"status\":\"paid\"}",
+     "refreshedAt": "2027-02-23T12:00:00.000Z",
+     "expiresAt": null
+    }
+   ],
+   "merged": [
+    {
+     "kind": "giftCardPurchase",
+     "id": "p-77",
+     "secret": "purchase-token",
+     "snapshot": "{\"status\":\"paid\"}",
+     "refreshedAt": "2027-02-23T12:00:00.000Z",
+     "expiresAt": null
+    }
+   ]
+  },
+  {
+   "name": "an item given twice in one list counts once, the later winning a tie",
+   "current": [],
+   "incoming": [
+    {
+     "kind": "member",
+     "id": "M-2",
+     "secret": "a",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "M-2",
+     "secret": "b",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "merged": [
+    {
+     "kind": "member",
+     "id": "M-2",
+     "secret": "b",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ]
+  },
+  {
+   "name": "one id under two kinds is two items",
+   "current": [
+    {
+     "kind": "giftCard",
+     "id": "X1",
+     "secret": "X1",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "giftCardPurchase",
+     "id": "X1",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "merged": [
+    {
+     "kind": "giftCard",
+     "id": "X1",
+     "secret": "X1",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "giftCardPurchase",
+     "id": "X1",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ]
+  },
+  {
+   "name": "ids in code unit order: digits, then capitals, then small letters",
+   "current": [
+    {
+     "kind": "member",
+     "id": "a1",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "B2",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "member",
+     "id": "A1",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "10",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ],
+   "merged": [
+    {
+     "kind": "member",
+     "id": "10",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "A1",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "B2",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "a1",
+     "secret": "s",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    }
+   ]
+  },
+  {
+   "name": "two empty lists",
+   "current": [],
+   "incoming": [],
+   "merged": []
+  }
+ ],
+ "prunes": [
+  {
+   "name": "30 days after the expiry is kept, a moment more is not",
+   "now": "2027-02-19T10:00:00.000Z",
+   "keepDays": 30,
+   "items": [
+    {
+     "kind": "booking",
+     "id": "old",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": "2027-01-01T00:00:00.000Z",
+     "expiresAt": "2027-01-20T09:59:59.999Z"
+    },
+    {
+     "kind": "booking",
+     "id": "edge",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-01-20T10:00:00.000Z"
+    },
+    {
+     "kind": "giftCard",
+     "id": "forever",
+     "secret": "c",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "future",
+     "secret": "m",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-12-31T00:00:00.000Z"
+    }
+   ],
+   "kept": [
+    {
+     "kind": "booking",
+     "id": "edge",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-01-20T10:00:00.000Z"
+    },
+    {
+     "kind": "giftCard",
+     "id": "forever",
+     "secret": "c",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "future",
+     "secret": "m",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-12-31T00:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "name": "nothing expired is kept with 0 days",
+   "now": "2027-02-19T10:00:00.000Z",
+   "keepDays": 0,
+   "items": [
+    {
+     "kind": "booking",
+     "id": "old",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": "2027-01-01T00:00:00.000Z",
+     "expiresAt": "2027-01-20T09:59:59.999Z"
+    },
+    {
+     "kind": "booking",
+     "id": "edge",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-01-20T10:00:00.000Z"
+    },
+    {
+     "kind": "giftCard",
+     "id": "forever",
+     "secret": "c",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "future",
+     "secret": "m",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-12-31T00:00:00.000Z"
+    }
+   ],
+   "kept": [
+    {
+     "kind": "giftCard",
+     "id": "forever",
+     "secret": "c",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "member",
+     "id": "future",
+     "secret": "m",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-12-31T00:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "name": "the order is kept",
+   "now": "2026-01-01T00:00:00.000Z",
+   "keepDays": 0,
+   "items": [
+    {
+     "kind": "member",
+     "id": "future",
+     "secret": "m",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-12-31T00:00:00.000Z"
+    },
+    {
+     "kind": "giftCard",
+     "id": "forever",
+     "secret": "c",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "booking",
+     "id": "edge",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-01-20T10:00:00.000Z"
+    },
+    {
+     "kind": "booking",
+     "id": "old",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": "2027-01-01T00:00:00.000Z",
+     "expiresAt": "2027-01-20T09:59:59.999Z"
+    }
+   ],
+   "kept": [
+    {
+     "kind": "member",
+     "id": "future",
+     "secret": "m",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-12-31T00:00:00.000Z"
+    },
+    {
+     "kind": "giftCard",
+     "id": "forever",
+     "secret": "c",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": null
+    },
+    {
+     "kind": "booking",
+     "id": "edge",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": null,
+     "expiresAt": "2027-01-20T10:00:00.000Z"
+    },
+    {
+     "kind": "booking",
+     "id": "old",
+     "secret": "t",
+     "snapshot": null,
+     "refreshedAt": "2027-01-01T00:00:00.000Z",
+     "expiresAt": "2027-01-20T09:59:59.999Z"
+    }
+   ]
+  },
+  {
+   "name": "an empty wallet",
+   "now": "2027-02-19T10:00:00.000Z",
+   "keepDays": 30,
+   "items": [],
+   "kept": []
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "jobs": [
+    "customer-wallet"
+  ],
+  "profiles": [
+    {
+      "id": "any",
+      "load": {},
+      "cost": "none",
+      "regions": [
+        "any"
+      ],
+      "compliance": []
+    }
+  ],
+  "notes": "Kept on the customer's device; no provider is involved."
+}

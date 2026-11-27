@@ -1,0 +1,472 @@
+{
+  "name": "customer-wallet",
+  "version": "0.1.0",
+  "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
+  "title": "Customer wallet",
+  "description": "A customer's bookings, gift cards, gift card purchases and member codes kept on their own device with their secrets: in the Keychain on iPhone, iPad and Mac, in a file sealed with an Android Keystore key on Android, in the browser's storage on the website; merge and prune written in TypeScript, Swift and Kotlin against shared fixtures.",
+  "keepsData": true,
+  "facilities": [
+    {
+      "id": "customer-wallet",
+      "description": "The customer's bookings, gift cards and member codes kept on the device with their secrets and the server's last answer about each"
+    }
+  ],
+  "provides": [
+    {
+      "id": "customer-wallet",
+      "type": "com.clodhub/customer-wallet",
+      "version": "1.0.0",
+      "path": "interfaces/customer-wallet.json"
+    }
+  ],
+  "requires": [],
+  "collect": [],
+  "dependencies": [],
+  "tools": {
+    "node": "26.5",
+    "python3": "3.12",
+    "swiftc": "6.4",
+    "xcrun": "72",
+    "gradle": "9.5",
+    "java": "26.0",
+    "sdkmanager": "22.0"
+  },
+  "suites": [
+    {
+      "id": "web",
+      "argv": [
+        "node",
+        "--test",
+        "tests/web.test.ts"
+      ],
+      "tools": {
+        "node": "26.5"
+      },
+      "scope": "required-local",
+      "fixtures": [
+        "examples/consumer.ts",
+        "tests/fixtures/wallet.json"
+      ]
+    },
+    {
+      "id": "apple",
+      "argv": [
+        "python3",
+        "tests/native.py",
+        "apple"
+      ],
+      "tools": {
+        "python3": "3.12",
+        "swiftc": "6.4",
+        "xcrun": "72"
+      },
+      "scope": "platform",
+      "fixtures": [
+        "tests/apple/main.swift",
+        "tests/fixtures/wallet.json"
+      ],
+      "timeoutSeconds": 300
+    },
+    {
+      "id": "android",
+      "argv": [
+        "python3",
+        "tests/native.py",
+        "android"
+      ],
+      "tools": {
+        "python3": "3.12",
+        "gradle": "9.5",
+        "java": "26.0",
+        "sdkmanager": "22.0"
+      },
+      "scope": "platform",
+      "fixtures": [
+        "tests/android/Main.kt",
+        "tests/android/Json.kt",
+        "tests/android/gradle/build.gradle.kts",
+        "tests/android/gradle/settings.gradle.kts",
+        "tests/fixtures/wallet.json"
+      ],
+      "network": true,
+      "timeoutSeconds": 900
+    }
+  ],
+  "platforms": [
+    "android",
+    "apple",
+    "web"
+  ],
+  "templates": [],
+  "text": {
+    "purpose": "`customer-wallet` keeps what a customer has from a shop on their own device, so the app shows their bookings, cards and member codes offline and an app installed later can bring them back: each item is a booking, gift card, gift card purchase or member code with its id, its secret (a booking's cancel token, a card's code), the server's last answer about it as JSON text and when that answer came, and when it stops mattering. The component knows nothing of the server: the application refreshes each item from its server and decides its expiry from the answer. `merge` (one item per kind and id, the later answer winning, a secret never replaced by an empty one) and `prune` (items expired more than `keepDays` ago go) are written in TypeScript, Swift and Kotlin and each language's check runs the same fixtures. Kept on iPhone, iPad and Mac in the Keychain (this device only, readable after the first unlock) and observed by SwiftUI (`ObservableObject`); on Android in a private file sealed with AES-GCM under a key the Android Keystore makes and keeps on the device, observed through `subscribe`; on the website in `localStorage`, unencrypted, since the browser has no secret store. Not on Apple TV, which shows no customer's data.",
+    "userInputs": "No settings. `keepDays` (default 30) is how long an expired item stays; the application may pass another.",
+    "integration": "Apple: `@StateObject var wallet = CustomerWallet()`; after a purchase `try wallet.put([WalletItem(kind: .booking, id:, secret: token, snapshot: answerJSON, refreshedAt: .now, expiresAt: booking.endsAt)])`; to refresh, read each item's answer from the server and `put` it again; at start `try wallet.prune()`. Items imported from a server (for an app installed later), each with its snapshot, are merged by `put`: the newer snapshot wins (the later `refreshedAt`), and a secret is never replaced by an empty one. Android: `val wallet = CustomerWallet(EncryptedFileWalletStorage(context))`, the same `put`, `remove`, `prune`, `clear`, and `wallet.subscribe { items -> state.value = items }` for Compose. Web: `const wallet = createWallet(localStorage)` with `put`, `items`, `prune` and `subscribe`; `exportAll` and `importAll` move a wallet to another browser. Booking reminders and the booking calendar read the bookings from it.",
+    "infrastructure": "No service. The items stay on the customer's device: the Keychain item `com.clodhub.customer-wallet` / `wallet`, the file `customer-wallet.sealed` in the application's files folder with the Keystore key `com.clodhub.customer-wallet`, or the `localStorage` key `clodhub.customer-wallet`.",
+    "verification": "Required-local: `node --test tests/web.test.ts` runs the shared fixtures (`tests/fixtures/wallet.json`: 10 merges, 4 prunes), the refusal of items only a programming mistake gives, the wallet in a storage (put, listeners, remove, prune, clear, unreadable text), the move between browsers with `exportAll` and `importAll`, and the example. Platform: `python3 tests/native.py apple` compiles the Swift with `tests/apple/main.swift` for this Mac and runs the same fixtures and `CustomerWallet` over a memory storage (merge, publishing to SwiftUI, a restart, remove, prune, clear, unreadable bytes, the kept form), then type-checks every source for the iOS simulator, Mac Catalyst and the Apple TV simulator; `KeychainWalletStorage` is compiled but not run, since the data protection Keychain needs a signed application. `python3 tests/native.py android` builds `tests/android/gradle` with Gradle: every Kotlin source, `EncryptedFileWalletStorage` compiled against the Android SDK's `android.jar` (platform 36), then runs on the JVM the same fixtures, the kept form, AES-GCM sealing with a key made by the check (a changed byte or another key does not open) and `CustomerWallet` over memory and sealed storages; the Android Keystore itself needs a device and is not run.",
+    "scenarios": "A customer buys a gift card and books a Relaxing Massage at Example Studio in the app: both go into the wallet with the card's code and the booking's cancel token. On the train with no signal they open the wallet and see both. They cancel the booking from the wallet: the refreshed answer replaces the old one. A month after the massage date the booking leaves the wallet. On a new phone the app imports their items from the server and the card comes back.",
+    "updates": "Patch updates replace the files. The kept items are described by `migration.json` (`com.clodhub/wallet-item` 1.0.0). Removal deletes the code; the kept items stay on the device until the application clears the wallet or is removed."
+  },
+  "agentInstructions": "Select this component for a shop whose apps or website keep the customer's bookings, gift cards and member codes on their device. No settings or connections; the application's wallet, booking and gift card screens call it.",
+  "developerInstructions": "Store each answer of the server as the item's snapshot and set `expiresAt` from it (a booking's end, a card's expiry or the moment it was used up). Never log the wallet or its snapshots: snapshots hold cancel addresses with the booking's token. The website's copy is unencrypted in the browser's storage, so offer a way to clear it. On Android, `allowBackup` stays false (android-host's manifest): the Keystore key does not move to another device, and an import from the server restores the wallet instead.",
+  "suitability": {
+    "format": 1,
+    "jobs": [
+      "customer-wallet"
+    ],
+    "profiles": [
+      {
+        "id": "any",
+        "load": {},
+        "cost": "none",
+        "regions": [
+          "any"
+        ],
+        "compliance": []
+      }
+    ],
+    "notes": "Kept on the customer's device; no provider is involved."
+  },
+  "migration": {
+    "format": 1,
+    "stores": [
+      {
+        "id": "wallet",
+        "schema": {
+          "name": "com.clodhub/wallet-item",
+          "version": "1.0.0",
+          "file": "interfaces/wallet-item.schema.json"
+        }
+      }
+    ],
+    "export": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "exportAll",
+        "description": "One com.clodhub/wallet-item record per line, instants as ISO 8601 text; the website's wallet. The apps' wallets come back through an import from the application's server."
+      }
+    ],
+    "import": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "importAll"
+      }
+    ],
+    "steps": [],
+    "verification": {
+      "counts": true,
+      "checksums": "none: compare exports item by item, by kind and id",
+      "sampleReadBack": 4,
+      "endToEnd": "tests/web.test.ts"
+    },
+    "limits": {
+      "maxMegabytes": 5,
+      "requiresStop": false,
+      "cannotPreserve": [
+        "the Keychain and Keystore copies, which stay on their device by design; an import from the application's server brings the items back"
+      ]
+    },
+    "retention": {
+      "afterRemovalDays": 0
+    }
+  },
+  "infrastructure": {
+    "accounts": [],
+    "deployedReason": "No deployed service: kept on the customer's device."
+  },
+  "modules": {
+    "web": "web/index.ts",
+    "apple": "apple/Sources",
+    "android": "android/src/main/java"
+  },
+  "licence": "Apache-2.0",
+  "licenceFile": "LICENCE",
+  "noticeFile": "NOTICE",
+  "supportedPlatforms": [
+    "android",
+    "ios",
+    "macos",
+    "web"
+  ],
+  "toolchains": {
+    "android": [
+      {
+        "name": "java",
+        "versionRange": ">=17.0.0 <27.0.0",
+        "probe": [
+          "java",
+          "-version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "--cask",
+            "temurin"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "EclipseAdoptium.Temurin.21.JDK"
+          ],
+          "linux": [
+            "sudo",
+            "apt-get",
+            "install",
+            "--yes",
+            "openjdk-21-jdk"
+          ]
+        },
+        "manual": null
+      },
+      {
+        "name": "sdkmanager",
+        "versionRange": ">=22.0.0 <23.0.0",
+        "probe": [
+          "sdkmanager",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "--cask",
+            "android-commandlinetools"
+          ],
+          "windows": null,
+          "linux": null
+        },
+        "manual": "Install the Android command-line tools 22.0 (version 23 replaces sdkmanager): on Windows and Linux unpack https://dl.google.com/android/repository/commandlinetools-win-15859902_latest.zip (linux in place of win) as cmdline-tools/latest in the SDK folder and put its bin folder on PATH. Set ANDROID_HOME to the SDK folder, then run sdkmanager --licenses, accept every licence, and run sdkmanager \"platform-tools\" \"platforms;android-36\" \"build-tools;36.0.0\"."
+      }
+    ],
+    "ios": [
+      {
+        "name": "xcodebuild",
+        "versionRange": ">=27.0.0 <28.0.0",
+        "probe": [
+          "xcodebuild",
+          "-version"
+        ],
+        "install": {
+          "macos": null,
+          "windows": null,
+          "linux": null
+        },
+        "manual": "Apple targets build only on macOS. Install Xcode 27 from the Mac App Store, open it once, accept the licence and install the iOS and tvOS simulator platforms it offers."
+      },
+      {
+        "name": "xcodegen",
+        "versionRange": ">=2.46.0 <3.0.0",
+        "probe": [
+          "xcodegen",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "xcodegen"
+          ],
+          "windows": null,
+          "linux": null
+        },
+        "manual": null
+      }
+    ],
+    "macos": [
+      {
+        "name": "xcodebuild",
+        "versionRange": ">=27.0.0 <28.0.0",
+        "probe": [
+          "xcodebuild",
+          "-version"
+        ],
+        "install": {
+          "macos": null,
+          "windows": null,
+          "linux": null
+        },
+        "manual": "Apple targets build only on macOS. Install Xcode 27 from the Mac App Store, open it once, accept the licence and install the iOS and tvOS simulator platforms it offers."
+      },
+      {
+        "name": "xcodegen",
+        "versionRange": ">=2.46.0 <3.0.0",
+        "probe": [
+          "xcodegen",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "xcodegen"
+          ],
+          "windows": null,
+          "linux": null
+        },
+        "manual": null
+      }
+    ],
+    "web": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ]
+  },
+  "classes": [
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/customer-wallet-class",
+        "version": "1.0.0",
+        "digest": "c6be18320c8f4931da2fa1b1ac775d65badb94cb6a603079668778c2af2e692d"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/customer-wallet-class",
+        "version": "1.0.0",
+        "title": "Customer wallet",
+        "summary": "A customer's bookings, gift cards and member codes kept on their device with their secrets, merged and pruned the same way on every platform",
+        "category": "data-and-storage/local-first-and-sync",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/customer-wallet",
+            "version": "1.0.0",
+            "path": "classes/customer-wallet-class/customer-wallet.json",
+            "modules": {
+              "web": [
+                "web/index.ts"
+              ],
+              "ios": [
+                "apple/Sources"
+              ],
+              "macos": [
+                "apple/Sources"
+              ],
+              "android": [
+                "android/src/main/java"
+              ]
+            }
+          }
+        ],
+        "requires": [],
+        "settings": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/customer-wallet-class/check.mjs",
+            "digest": "226a9231900023c81a76ea915cb0132c81f1033a62130fb15a9a9d0f52e857ba"
+          },
+          {
+            "path": "classes/customer-wallet-class/customer-wallet.json",
+            "digest": "00f835ada6a85e485e6c379f840358a2db2c5b1eab6a81bd6304cabb6d5ca2da"
+          },
+          {
+            "path": "classes/customer-wallet-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          },
+          {
+            "path": "classes/customer-wallet-class/wallet-item.schema.json",
+            "digest": "df81fc35e337b8420f46f332a4a2bc0e4bdbfba9bd82b45512968fded9c79d7d"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/customer-wallet-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/customer-wallet-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    }
+  ],
+  "implements": [
+    {
+      "name": "pkg:clod/com.clodhub/customer-wallet-class",
+      "version": "1.0.0",
+      "digest": "c6be18320c8f4931da2fa1b1ac775d65badb94cb6a603079668778c2af2e692d"
+    }
+  ],
+  "upstream": [],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=26.5.0 <27.0.0",
+      "swift": "=6.4.2",
+      "ios": ">=17.0.0",
+      "macos": ">=14.0.0",
+      "kotlin": "=2.4.21",
+      "java": ">=17.0.0 <27.0.0",
+      "android": ">=8.0.0"
+    },
+    "frameworks": {},
+    "dependencies": [],
+    "styles": {
+      "scope": "none",
+      "namespaces": [],
+      "conflicts": []
+    }
+  },
+  "maintenance": {
+    "owners": [
+      "Level N Ltd"
+    ],
+    "contact": "https://github.com/clodhub/customer-wallet/issues",
+    "repository": "https://github.com/clodhub/customer-wallet",
+    "updates": {
+      "source": "https://github.com/clodhub/customer-wallet/releases",
+      "strategy": "manual"
+    }
+  },
+  "release": {
+    "channel": "features",
+    "fixes": []
+  },
+  "images": [],
+  "vulnerabilityWaivers": []
+}

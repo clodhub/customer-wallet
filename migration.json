@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "stores": [
+    {
+      "id": "wallet",
+      "schema": {
+        "name": "com.clodhub/wallet-item",
+        "version": "1.0.0",
+        "file": "interfaces/wallet-item.schema.json"
+      }
+    }
+  ],
+  "export": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "exportAll",
+      "description": "One com.clodhub/wallet-item record per line, instants as ISO 8601 text; the website's wallet. The apps' wallets come back through an import from the application's server."
+    }
+  ],
+  "import": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "importAll"
+    }
+  ],
+  "steps": [],
+  "verification": {
+    "counts": true,
+    "checksums": "none: compare exports item by item, by kind and id",
+    "sampleReadBack": 4,
+    "endToEnd": "tests/web.test.ts"
+  },
+  "limits": {
+    "maxMegabytes": 5,
+    "requiresStop": false,
+    "cannotPreserve": [
+      "the Keychain and Keystore copies, which stay on their device by design; an import from the application's server brings the items back"
+    ]
+  },
+  "retention": {
+    "afterRemovalDays": 0
+  }
+}
