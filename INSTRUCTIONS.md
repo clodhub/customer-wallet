@@ -3,7 +3,7 @@
 ## For the agent
 Select this component for a shop whose apps or website keep the customer's bookings, gift cards and member codes on their device. No settings or connections; the application's wallet, booking and gift card screens call it.
 
-- Select package `pkg:clod/com.clodhub/customer-wallet` version `0.1.0`.
+- Select package `pkg:clod/com.clodhub/customer-wallet` version `0.2.0`.
 - No installer settings.
 - Connect the provided `customer-wallet` (com.clodhub/customer-wallet 1.0.0) to the consumer that needs it.
 - No accounts or keys are needed.

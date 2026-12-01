@@ -45,7 +45,7 @@ Required-local: `node --test tests/web.test.ts` runs the shared fixtures (`tests
 - `python3 tests/native.py android` (android, platform; tools: python3 3.12, gradle 9.5, java 26.0, sdkmanager 22.0)
 
 ## Scenarios and presentation
-A customer buys a gift card and books a Relaxing Massage at Example Studio in the app: both go into the wallet with the card's code and the booking's cancel token. On the train with no signal they open the wallet and see both. They cancel the booking from the wallet: the refreshed answer replaces the old one. A month after the massage date the booking leaves the wallet. On a new phone the app imports their items from the server and the card comes back.
+A customer buys a gift card and books Example service 1 at Example Shop in the app: both go into the wallet with the card's code and the booking's cancel token. On the train with no signal they open the wallet and see both. They cancel the booking from the wallet: the refreshed answer replaces the old one. A month after the booking's date the booking leaves the wallet. On a new phone the app imports their items from the server and the card comes back.
 
 ## Updates and removal
 Patch updates replace the files. The kept items are described by `migration.json` (`com.clodhub/wallet-item` 1.0.0). Removal deletes the code; the kept items stay on the device until the application clears the wallet or is removed.

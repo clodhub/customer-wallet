@@ -104,7 +104,7 @@ test("exportAll and importAll move a wallet between browsers, one wallet-item re
   assert.deepEqual(importAll(memory(), ""), { imported: 0, rejected: [] });
 });
 
-test("the example keeps Example Studio's booking and shows it until it has ended", () => {
+test("the example keeps Example Shop's booking and shows it until it has ended", () => {
   const storage = memory();
   const answer = { id: "6a1f00000000000000000003", status: "confirmed", endsAt: "2027-03-01T09:00:00.000Z" };
   keepBooking(storage, answer, "cancel-0001", new Date("2027-02-20T10:00:00.000Z"));

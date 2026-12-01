@@ -1,6 +1,6 @@
 import { createWallet, type KeyValueStorage, type WalletItem } from "../implementation/web/index.ts";
 
-// Example Studio's website keeps what a customer bought in the browser, refreshed from its server.
+// Example Shop's website keeps what a customer bought in the browser, refreshed from its server.
 // A booking as the server answers it, and its cancel token.
 export type BookingAnswer = { id: string; status: string; endsAt: string };
 
